@@ -120,6 +120,20 @@ export async function openPage(browser, url, { width = 1280, height = 900, elsew
       }
       await tap(spot)
     },
+    /**
+     * Puts the mouse over something and leaves it there. Looks whether it arrived, because a page
+     * that is still moving has taken the thing somewhere else, and then nothing is under the mouse.
+     */
+    hover: async selector => {
+      const find = `document.querySelector(${JSON.stringify(selector)})`
+      for (const end = Date.now() + 8000; ;) {
+        const { x, y } = await until(`${selector} is not there`, `const el = ${find}; return el && at(el)`)
+        await tab.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
+        await wait(100)
+        if (await tab.evaluate(`return Boolean(${find}?.matches(':hover'))`)) return
+        if (Date.now() > end) throw new Error(`The mouse never got onto ${selector}`)
+      }
+    },
     /** Replaces what is in a field, by typing. */
     fill: async (label, value) => {
       await until(

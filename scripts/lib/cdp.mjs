@@ -6,10 +6,14 @@
  * at all. One transport for both scripts beats two.
  */
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+
+/** Longer than anything a check asks a page to do. */
+const ANSWER_MS = 45_000
 
 export const wait = ms => new Promise(r => setTimeout(r, ms))
 
@@ -68,6 +72,14 @@ export function findChrome() {
   return null
 }
 
+/** The id Chrome gives an extension loaded from a folder: a hash of where the folder is, in the letters a to p. */
+const idOf = folder =>
+  createHash('sha256')
+    .update(realpathSync(folder))
+    .digest('hex')
+    .slice(0, 32)
+    .replace(/./g, digit => 'abcdefghijklmnop'[Number.parseInt(digit, 16)])
+
 /**
  * CDP over the pipe, with flat sessions so every target shares the one channel.
  * `extension` is optional: without it this is just a headless browser.
@@ -117,10 +129,19 @@ export async function launch(binary, { extension } = {}) {
       else slot.res(message.result)
     }
   })
+  /** A target that goes away takes its answer with it. Without a limit the suite would wait for it, and say nothing. */
   const send = (method, params = {}, sessionId) =>
     new Promise((res, rej) => {
       const id = ++nextId
-      pending.set(id, { res, rej })
+      const limit = setTimeout(() => {
+        pending.delete(id)
+        rej(new Error(`Chrome never answered ${method} ${(params.expression ?? JSON.stringify(params)).slice(0, 400)}`))
+      }, ANSWER_MS)
+      const settled = then => value => {
+        clearTimeout(limit)
+        then(value)
+      }
+      pending.set(id, { res: settled(res), rej: settled(rej) })
       write.write(`${JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })}\0`)
     })
 
@@ -141,6 +162,9 @@ export async function launch(binary, { extension } = {}) {
   await send('Target.setDiscoverTargets', { discover: true })
   const attach = async targetId => session((await send('Target.attachToTarget', { targetId, flatten: true })).sessionId)
 
+  // By its whole address: Chrome comes with extensions of its own, and some have a background.js too.
+  const background = extension && `chrome-extension://${idOf(extension)}/background.js`
+
   return {
     stderr: () => stderr,
     /** Every CDP event, for callers that watch one target's console. */
@@ -148,11 +172,13 @@ export async function launch(binary, { extension } = {}) {
     async targets() {
       return (await send('Target.getTargets')).targetInfos
     },
+    /** The extension's worker as Chrome lists it, or nothing while it is stopped. */
+    async listedWorker() {
+      return (await this.targets()).find(t => t.type === 'service_worker' && t.url === background)
+    },
     async worker() {
       for (let i = 0; i < 100; i++) {
-        // Chrome ships component extensions of its own; ours is the one serving
-        // background.js.
-        const found = (await this.targets()).find(t => t.type === 'service_worker' && t.url.endsWith('/background.js'))
+        const found = await this.listedWorker()
         if (found) return attach(found.targetId)
         await wait(100)
       }

@@ -109,8 +109,14 @@ async function openPanel(browser, worker, about, { answering = true } = {}) {
   const id = await worker.evaluate('return chrome.runtime.id')
   const tab = about
     ? await worker.evaluate(`
-        const [t] = await chrome.tabs.query({ url: ${JSON.stringify(`${about}/*`)} })
-        return { id: ${answering ? 't.id' : 999999999}, url: t.url }`)
+        // A tab just opened is still a blank one for a moment, and the panel would be told so.
+        for (const end = Date.now() + 10000; Date.now() < end; await new Promise(r => setTimeout(r, 50))) {
+          const [t] = await chrome.tabs.query({ url: ${JSON.stringify(`${about}/*`)} })
+          if (t?.status === 'complete' && t.url.startsWith(${JSON.stringify(about)})) {
+            return { id: ${answering ? 't.id' : 999999999}, url: t.url }
+          }
+        }
+        throw new Error('no loaded tab at ' + ${JSON.stringify(about)})`)
     : null
   const panel = await browser.newTab('about:blank')
   await panel.send('Page.enable')
@@ -529,17 +535,21 @@ check('a recording follows QA into another tab, on another origin', async ({ bro
   // Stop in the second tab ends it everywhere, which is the other half: a session
   // left running in a tab nobody is looking at keeps recording somebody's email.
   await worker.evaluate("__pb.postMessage({ type: 'stop' }); return true")
-  await wait(800)
-  assert.equal(
-    await worker.evaluate('return (await chrome.storage.local.get("session")).session ?? null'),
-    null,
+  await until(
+    worker,
+    'return !(await chrome.storage.local.get("session")).session',
     'Stop should have ended the session for every tab, not just this one',
   )
-  const firstState = await worker.evaluate(`
-    __pa.postMessage({ type: 'requestState' })
-    await new Promise(r => setTimeout(r, 600))
-    return __a.filter(m => m.type === 'state').at(-1).state`)
-  assert.equal(firstState.recording, false, 'the tab the recording started in should have stopped too')
+  // Asked until it says so: it is behind the other tab now, and Chrome lets a hidden page take its time.
+  await until(
+    worker,
+    `__a.length = 0
+     __pa.postMessage({ type: 'requestState' })
+     await new Promise(r => setTimeout(r, 600))
+     return __a.filter(m => m.type === 'state').at(-1)?.state.recording === false`,
+    'the tab the recording started in should have stopped too',
+  )
+  const firstState = await worker.evaluate("return __a.filter(m => m.type === 'state').at(-1).state")
   // And it lets go of the session's counts with it. Every meter in `state()` adds
   // what the worker holds to what the page holds, so a tab that kept those numbers
   // after somebody stopped the recording in *another* tab would sit there offering
@@ -1354,7 +1364,7 @@ check('a report outlives a server that is down and a worker that was stopped', a
     await shows(panel, '1 report is waiting')
     await shows(panel, 'Sent while it was down')
 
-    const stopped = (await browser.targets()).find(({ url }) => url.endsWith('/background.js'))
+    const stopped = await browser.listedWorker()
     await panel.send('Target.closeTarget', { targetId: stopped.targetId }).catch(() => null)
     await until(
       { evaluate: async () => !(await browser.targets()).some(({ targetId }) => targetId === stopped.targetId) },

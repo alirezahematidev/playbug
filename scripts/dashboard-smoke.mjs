@@ -528,11 +528,7 @@ const parts = {
     })
 
     await step('a value in an answer is marked where the page says it', async () => {
-      const row = await page.until(
-        'the field is not in the tree',
-        `const el = document.querySelector('[data-path="total.amount"]'); return el && at(el)`,
-      )
-      await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: row.x, y: row.y })
+      await page.hover('[data-path="total.amount"]')
       await page.press('On the page')
       await page.shows('One place says 122')
       await picture(page, 'deep-find')
