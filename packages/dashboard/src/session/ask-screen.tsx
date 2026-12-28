@@ -327,12 +327,12 @@ function OriginList({
               onClick={() => onOpen(origin)}
               className="grid w-full grid-shrink gap-0.5 px-3 py-1.5 text-left transition-colors hover:bg-hover"
             >
-              <span className="flex min-w-0 items-center gap-2">
+              <span className="flex min-w-0 items-center gap-2 no-hover:pr-16">
                 <span className="min-w-0 truncate font-mono text-xs text-accent">
                   {origin.path || 'the whole answer'}
                 </span>
                 {index === 0 && origin.score >= 70 ? <Badge tone="accent">Best match</Badge> : null}
-                <ArrowRight className="ml-auto size-3 shrink-0 subtle transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight className="ml-auto size-3 shrink-0 subtle transition-transform group-hover:translate-x-0.5 no-hover:hidden" />
               </span>
               <span className="flex min-w-0 items-center gap-1.5 text-2xs muted">
                 <span className={cn('font-mono', methodTone(method ?? ''))}>{method}</span>
@@ -340,7 +340,7 @@ function OriginList({
                 <span className="shrink-0">· {origin.value === null ? 'null' : howSaid(origin)}</span>
               </span>
             </button>
-            <span className="absolute top-1 right-7 hidden rounded-md bg-raised group-hover:block">
+            <span className="absolute top-1 right-7 hidden rounded-md bg-raised group-focus-within:block group-hover:block no-hover:block">
               <CopyButton size="xs" label="Path" value={origin.path} />
             </span>
           </li>

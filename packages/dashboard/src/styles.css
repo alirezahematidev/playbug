@@ -4,6 +4,9 @@
 @import '@fontsource-variable/vazirmatn';
 @import '@playbug/core/theme.css';
 
+/* A phone, a tablet, or a computer with no mouse. What waits for one to pass over never shows there. */
+@custom-variant no-hover (@media (hover: none));
+
 @layer base {
   body {
     font-size: var(--text-base);

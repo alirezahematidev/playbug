@@ -163,6 +163,7 @@ export function JsonTree({
             pointed={reveal === row.path}
             find={found.has(row.path) ? text.trim() : undefined}
             onToggle={toggle}
+            onPick={setActive}
             onMore={more}
             onFind={onFind}
           />
@@ -178,6 +179,7 @@ const Row = memo(function Row({
   pointed,
   find,
   onToggle,
+  onPick,
   onMore,
   onFind,
 }: {
@@ -187,6 +189,7 @@ const Row = memo(function Row({
   pointed: boolean
   find?: string
   onToggle: (path: string) => void
+  onPick: (path: string) => void
   onMore: (path: string) => void
   onFind?: (value: Json) => void
 }) {
@@ -224,12 +227,16 @@ const Row = memo(function Row({
       tabIndex={-1}
       data-path={row.path}
       style={indent}
-      onClick={() => (branch ? onToggle(row.path) : long && setWhole(current => !current))}
+      onClick={() => {
+        if (branch) return onToggle(row.path)
+        onPick(row.path)
+        if (long) setWhole(current => !current)
+      }}
       onKeyDown={undefined}
       className={cn(
         'group relative flex items-start gap-1 py-px pr-2 leading-5 [content-visibility:auto] [contain-intrinsic-size:auto_1.375rem]',
         (branch || long) && 'cursor-pointer',
-        active ? 'bg-hover' : 'hover:bg-hover/60',
+        active ? 'bg-hover no-hover:flex-wrap' : 'hover:bg-hover/60',
         pointed && 'bg-danger-wash outline outline-1 -outline-offset-1 outline-danger/50 hover:bg-danger-wash',
       )}
     >
@@ -250,9 +257,16 @@ const Row = memo(function Row({
       <span className={cn('min-w-0', tones[kind], whole ? 'break-all whitespace-pre-wrap' : 'truncate')} dir="auto">
         {branch ? printed : <Highlighted text={printed} find={find} />}
       </span>
-      {/* Over the end of the row: beside it, every row would shorten when the mouse passed. */}
+      {/* Over the end of the row: beside it, every row would shorten when the mouse passed.
+          The row somebody picked keeps them, because a finger and a keyboard pass over nothing. */}
       <span
-        className="absolute top-0 right-1 hidden gap-0.5 rounded-md bg-raised font-sans group-hover:flex"
+        className={cn(
+          'absolute top-0 right-1 gap-0.5 rounded-md bg-raised font-sans group-hover:flex',
+          // The whole body is the row picked before anybody has picked one.
+          active && row.path ? 'flex' : 'hidden',
+          // Under the value there: over it, a tap would hide what was tapped.
+          active && 'no-hover:static no-hover:flex no-hover:w-full no-hover:bg-transparent no-hover:pl-3',
+        )}
         onClick={event => event.stopPropagation()}
         onKeyDown={undefined}
         role="presentation"

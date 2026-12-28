@@ -535,6 +535,34 @@ const parts = {
       await clean(page, 'the inspected session')
     })
 
+    await step('with no mouse, a field that is tapped offers the same', async () => {
+      const phone = await launch(chrome, { mouse: false })
+      defer(() => phone.close())
+      const touched = await openPage(phone, `${playbug.url}/c/${story.id}?tab=network&req=cart1&path=total.amount`, {
+        width: 400,
+      })
+      const field = '[data-path="total.currency"]'
+      await touched.tap(
+        await touched.until(
+          `${field} is not there`,
+          `const el = document.querySelector('${field}'); return el && at(el)`,
+        ),
+      )
+      await touched.until(
+        'the field that was tapped offers nothing',
+        `return [...document.querySelectorAll('${field} button')].filter(visible).length === 3`,
+      )
+      assert.ok(
+        await touched.evaluate(`
+          const row = document.querySelector('${field}')
+          const said = [...row.children].find(el => el.innerText.includes('EUR')).getBoundingClientRect()
+          return row.querySelector('button').getBoundingClientRect().top >= said.bottom - 1`),
+        'the buttons cover the value',
+      )
+      await picture(touched, 'deep-touch')
+      await clean(touched, 'a field on a phone')
+    })
+
     await step('the API screen has the type nobody wrote, and what changed in it', async () => {
       await page.goto(`${playbug.url}/endpoints`)
       await page.shows('can now be null')

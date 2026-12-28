@@ -82,9 +82,10 @@ const idOf = folder =>
 
 /**
  * CDP over the pipe, with flat sessions so every target shares the one channel.
- * `extension` is optional: without it this is just a headless browser.
+ * `extension` is optional: without it this is just a headless browser. `mouse` is said either way,
+ * because a build machine has none and a desk does, and pages are laid out differently for each.
  */
-export async function launch(binary, { extension } = {}) {
+export async function launch(binary, { extension, mouse = true } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'playbug-smoke-'))
   const child = spawn(
     binary,
@@ -94,6 +95,10 @@ export async function launch(binary, { extension } = {}) {
       '--remote-debugging-pipe',
       '--enable-unsafe-extension-debugging',
       '--no-first-run',
+      // Hover: 1 is none, 2 is hover. Pointer: 2 is a finger, 4 is a mouse.
+      mouse
+        ? '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'
+        : '--blink-settings=primaryHoverType=1,availableHoverTypes=1,primaryPointerType=2,availablePointerTypes=2',
       '--no-default-browser-check',
       '--disable-background-timer-throttling',
       ...(extension ? [`--load-extension=${extension}`, `--disable-extensions-except=${extension}`] : []),
