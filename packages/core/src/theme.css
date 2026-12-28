@@ -1,0 +1,279 @@
+/**
+ * Nocturne: the colours, type and shapes of the dashboard and the extension, once.
+ * The dark theme is the first one, and the light one is dawn.
+ *
+ * Both themes sit in one declaration each. `light-dark()` answers to `color-scheme`, so a
+ * theme is switched by setting `data-theme` on the root and nothing else, and a colour that
+ * exists in only one of the two cannot be written.
+ *
+ * Violet is for what somebody can do. Moon yellow is only for what QA marked, and what a
+ * search matched. Everything that reports a state has a colour of its own.
+ *
+ * There are two violets, because one cannot do both jobs in the dark: `accent` is words and
+ * lines, light enough to read on ink, and `fill` is what white words sit on. `theme.test.ts`
+ * measures every pairing.
+ */
+@theme {
+  --font-sans: 'Geist Variable', 'Vazirmatn Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Vazirmatn Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Denser than the web's default: this is a tool. Every step is a real jump. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1.0625rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.625rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.875rem;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--surface-raised);
+  --color-sunken: var(--surface-sunken);
+  --color-hover: var(--surface-hover);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--text);
+  --color-muted: var(--text-muted);
+  --color-subtle: var(--text-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-fill: var(--accent-fill);
+  --color-fill-hover: var(--accent-fill-hover);
+  --color-on-accent: var(--accent-contrast);
+  --color-glow: var(--glow);
+  --color-accent-wash: var(--accent-wash);
+  --color-mark: var(--mark);
+  --color-mark-ink: var(--mark-ink);
+  --color-mark-wash: var(--mark-wash);
+  --color-leaf: var(--leaf);
+  --color-leaf-wash: var(--leaf-wash);
+  --color-danger: var(--danger);
+  --color-danger-wash: var(--danger-wash);
+  --color-warning: var(--warning);
+  --color-warning-wash: var(--warning-wash);
+  --color-info: var(--info);
+  --color-info-wash: var(--info-wash);
+
+  --shadow-lift: var(--shadow-lift-value);
+
+  --radius-card: 0.75rem;
+  --radius-control: 0.5625rem;
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+
+    --canvas: light-dark(#f5f6fb, #090a12);
+    --surface: light-dark(#ffffff, #10121d);
+    --surface-raised: light-dark(#ffffff, #181b2a);
+    --surface-sunken: light-dark(#eceef6, #0c0d17);
+    --surface-hover: light-dark(#e5e8f3, #1e2234);
+    --field: light-dark(#ffffff, #0c0d17);
+    --border: light-dark(#dcdfec, #23273a);
+    --border-strong: light-dark(#aab0c8, #434a68);
+    --text: light-dark(#12142a, #eceefb);
+    --text-muted: light-dark(#51577a, #a2a8c6);
+    --text-subtle: light-dark(#5e6485, #8b91b2);
+
+    --accent: light-dark(#5633e0, #ab9dff);
+    --accent-hover: light-dark(#4523c4, #c4baff);
+    --accent-fill: light-dark(#5b3df0, #6b4dff);
+    --accent-fill-hover: light-dark(#4a2cd6, #7455ff);
+    --accent-contrast: light-dark(#ffffff, #ffffff);
+    --accent-wash: light-dark(#ece8ff, #1e1a3d);
+    /* The other end of the violet: only ever the far stop of a gradient, or a thin line. */
+    --glow: light-dark(#0fa3c9, #45d9ff);
+
+    /* The yellow itself is a fill and an outline. Words in it take the ink. */
+    --mark: light-dark(#f0b90b, #ffe066);
+    --mark-ink: light-dark(#765800, #ffe066);
+    --mark-wash: light-dark(#fdf3cf, #2c2712);
+
+    --leaf: light-dark(#0b6e4f, #4be3a4);
+    --leaf-wash: light-dark(#daf5ea, #0e2a22);
+    --danger: light-dark(#c11f45, #ff7d92);
+    --danger-wash: light-dark(#ffe6ea, #331522);
+    --warning: light-dark(#96500a, #ffb35c);
+    --warning-wash: light-dark(#ffeed8, #2f2113);
+    --info: light-dark(#0b62a8, #62ccff);
+    --info-wash: light-dark(#dff1fd, #0d2536);
+
+    --overlay: light-dark(rgb(18 20 42 / 0.42), rgb(3 4 10 / 0.68));
+    /* What the main action is painted with: lit from above, so it is the one raised thing. */
+    --sheen: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 55%);
+    /* The sky over a screen. One light at the top, never behind something to read closely. */
+    --sky:
+      radial-gradient(60rem 24rem at 12% -12rem, color-mix(in oklab, var(--accent-fill) 22%, transparent), transparent),
+      radial-gradient(48rem 20rem at 88% -12rem, color-mix(in oklab, var(--glow) 13%, transparent), transparent);
+    /* Only for what floats: a menu, a dialog. */
+    --shadow-pop:
+      0 0 0 1px light-dark(transparent, rgb(255 255 255 / 0.03)),
+      0 18px 44px -12px light-dark(rgb(24 22 66 / 0.28), rgb(0 0 0 / 0.75));
+    /* A card is a border and the light along its top edge. */
+    --shadow-lift-value: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.035));
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Tailwind v4 drops the browser's pointer cursor on buttons. Put it back everywhere
+     something is clickable, once, instead of per component. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='option'],
+  [role='slider'],
+  a[href],
+  label:has([role='checkbox']:not(:disabled)),
+  label:has([role='switch']:not(:disabled)) {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 28%, transparent);
+  }
+  /* Drawn here, so a scrolling list looks the same on every system. Firefox has only the two
+     properties, and a browser that has both would let them win. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: var(--border-strong) content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-subtle) content-box;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* A text field is the browser's own, for the keyboard, the spelling and the password
+     manager. Everything it draws on one is taken off, and what is needed is drawn by us. */
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button,
+  input::-webkit-search-cancel-button,
+  input::-webkit-calendar-picker-indicator {
+    display: none;
+    appearance: none;
+  }
+  input[type='number'] {
+    appearance: textfield;
+  }
+  textarea {
+    resize: none;
+    field-sizing: content;
+  }
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text);
+    caret-color: var(--text);
+    box-shadow: inset 0 0 0 100vmax var(--field);
+    transition: background-color 99999s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* The one tooltip of a page. See tips.ts. */
+.playbug-tip {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 1rem));
+  margin: 0;
+  padding: 0.3125rem 0.5625rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.4375rem;
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.playbug-tip:popover-open {
+  animation: playbug-in 120ms var(--ease-out-quint);
+}
+
+@utility muted {
+  color: var(--text-muted);
+}
+@utility subtle {
+  color: var(--text-subtle);
+}
+/* A strip of tabs scrolls sideways on a narrow screen, and a bar under it is a row of
+   chrome for a gesture every touch device has. Only for strips: a table still needs its bar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+/* An auto track is as wide as its widest item, so one long URL widens the whole page
+   instead of being cut short. */
+@utility grid-shrink {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@keyframes playbug-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.98);
+  }
+}

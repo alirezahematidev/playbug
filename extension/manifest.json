@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "Playbug",
+  "version": "0.1.22",
+  "description": "Record a browser session and hand the developer a link that replays it on their machine.",
+  "permissions": [
+    "alarms",
+    "contextMenus",
+    "cookies",
+    "desktopCapture",
+    "scripting",
+    "sidePanel",
+    "storage",
+    "tabs",
+    "unlimitedStorage"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Playbug",
+    "default_icon": {
+      "16": "icons/playbug-16.png",
+      "32": "icons/playbug-32.png",
+      "48": "icons/playbug-48.png",
+      "128": "icons/playbug-128.png"
+    }
+  },
+  "commands": {
+    "report": {
+      "suggested_key": {
+        "default": "Alt+Shift+K"
+      },
+      "description": "Report what just happened"
+    },
+    "mark": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "Mark this moment"
+    },
+    "shot": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Take a screenshot"
+    }
+  },
+  "icons": {
+    "16": "icons/playbug-16.png",
+    "32": "icons/playbug-32.png",
+    "48": "icons/playbug-48.png",
+    "128": "icons/playbug-128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["editor.html", "assets/*"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ]
+}

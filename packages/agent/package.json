@@ -1,0 +1,13 @@
+{
+  "name": "@playbug/agent",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsup"
+  },
+  "dependencies": {
+    "@playbug/core": "workspace:*",
+    "@mswjs/interceptors": "^0.42.3",
+    "rrweb": "2.1.1"
+  }
+}

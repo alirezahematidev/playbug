@@ -1,0 +1,10 @@
+/* The panel's own stylesheet: the editor is the same product and the same theme,
+   opened at a size where somebody can actually aim. */
+@import '../sidepanel/styles.css';
+
+/* Injected into someone else's page as an iframe, so the page behind it has to
+   stay visible around the sheet — the point of marking up in the page is seeing
+   what is being marked. */
+body {
+  background: transparent;
+}

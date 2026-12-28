@@ -1,0 +1,49 @@
+name: Release
+
+# A tag is a release: one npm package, with the extension of the same version inside it.
+# `pnpm release` makes the tag, after every check has passed.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  # npm records which commit and workflow a package came from.
+  id-token: write
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    env:
+      PLAYBUG_PACK_DIR: ${{ github.workspace }}/packed
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+
+      - name: The tag and the package agree
+        run: |
+          version=$(node -p "require('./packages/cli/package.json').version")
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::The tag is $GITHUB_REF_NAME and the package is $version"; exit 1; }
+
+      - run: pnpm build
+
+      - name: Pack it, install it, use it
+        run: pnpm test:package
+
+      - name: Publish the file that was tested
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          case "$GITHUB_REF_NAME" in *-*) tag=next ;; *) tag=latest ;; esac
+          npm publish "$PLAYBUG_PACK_DIR"/*.tgz --access public --provenance --tag "$tag"
+
+      - name: Attach the extension to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" extension/package/*.zip --clobber

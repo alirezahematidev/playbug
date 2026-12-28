@@ -1,0 +1,37 @@
+{
+  "$schema": "https://unpkg.com/release-it@21/schema/release-it.json",
+  "git": {
+    "requireBranch": "main",
+    "requireCleanWorkingDir": true,
+    "commitMessage": "chore: release v${version}",
+    "tagName": "v${version}",
+    "tagAnnotation": "Playbug v${version}",
+    "push": true
+  },
+  "npm": {
+    "publish": false
+  },
+  "github": {
+    "release": true,
+    "releaseName": "Playbug v${version}"
+  },
+  "hooks": {
+    "before:init": ["pnpm check"],
+    "after:bump": [
+      "node scripts/sync-version.mjs ${version}",
+      "npx oxfmt package.json packages/cli/package.json extension/manifest.json",
+      "pnpm build",
+      "pnpm test:browser",
+      "git add -A"
+    ]
+  },
+  "plugins": {
+    "@release-it/conventional-changelog": {
+      "preset": {
+        "name": "conventionalcommits"
+      },
+      "infile": "CHANGELOG.md",
+      "header": "# Changelog\n\nWhat changed in each release of Playbug. The extension is inside the package, and both carry the same version."
+    }
+  }
+}

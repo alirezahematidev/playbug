@@ -1,0 +1,64 @@
+{
+  "name": "playbug",
+  "version": "0.1.22",
+  "description": "QA sends you the exact session, not a description of it. Record a browser session, replay it against your local dev server, file it to Jira.",
+  "license": "MIT",
+  "keywords": [
+    "bug-report",
+    "session-replay",
+    "qa",
+    "testing",
+    "record",
+    "replay",
+    "network",
+    "chrome-extension",
+    "jira",
+    "rrweb"
+  ],
+  "homepage": "https://github.com/alirezahematidev/playbug#readme",
+  "bugs": "https://github.com/alirezahematidev/playbug/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alirezahematidev/playbug.git",
+    "directory": "packages/cli"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "bin": {
+    "playbug": "dist/cli.js"
+  },
+  "exports": {
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "default": "./dist/vite.js"
+    }
+  },
+  "files": [
+    "dist",
+    "public",
+    "migrations"
+  ],
+  "scripts": {
+    "build": "tsup && node scripts/collect.mjs",
+    "prepack": "node ../../scripts/package-extension.mjs --zip-only"
+  },
+  "devDependencies": {
+    "@playbug/core": "workspace:*",
+    "@playbug/server": "workspace:*",
+    "@playbug/agent": "workspace:*",
+    "@playbug/dashboard": "workspace:*",
+    "extension": "workspace:*"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.1",
+    "hono": "^4.6.20",
+    "jira.js": "^4.1.3",
+    "zod": "^4.5.4",
+    "@electric-sql/pglite": "^0.6.4"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Lint and format
+        run: pnpm lint
+
+      - name: Colours come from the theme
+        # packages/core/src/theme.css is where one is written. The exceptions are drawn on
+        # somebody else's page or on a picture, where no theme of ours applies.
+        run: |
+          ! git grep -nE "#[0-9a-fA-F]{6}\b" -- packages/dashboard/src extension/src \
+            ':!*.test.*' ':!packages/dashboard/src/styles.css' ':!packages/dashboard/src/session/stage.tsx' \
+            ':!extension/src/content.ts' ':!extension/src/pick.ts' ':!extension/src/badge.ts' \
+            ':!extension/src/sidepanel/annotate.tsx'
+
+      - name: Types
+        run: pnpm typecheck
+
+      - name: Tests
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Agent bundle must stay a classic script
+        # It is loaded with a plain <script> tag, so module syntax would break
+        # every install that is not the extension.
+        run: |
+          node --check packages/agent/dist/b.js
+          node --check packages/agent/dist/injected.js
+          ! grep -qE '^\s*(import|export)\s' packages/agent/dist/b.js
+
+      - name: Everything a browser has to prove, in a real Chrome
+        # Replay, the extension, the mount path and the dashboard, at once: each has its
+        # own server, port and browser profile. Chrome for Testing specifically, because
+        # branded Chrome refuses --load-extension.
+        run: |
+          # The installer prints "chrome@<version> <path>"; taking the path beats
+          # guessing the per-platform directory layout.
+          CHROME_PATH=$(npx --yes @puppeteer/browsers install chrome@stable | tail -1 | awk '{print $NF}')
+          export CHROME_PATH
+          pnpm test:browser
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: extension
+          path: extension/dist
+          retention-days: 7
+
+  package:
+    # What npm hands out, not its source: packed, installed in an empty folder, and used.
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test:package

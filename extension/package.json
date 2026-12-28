@@ -1,0 +1,36 @@
+{
+  "name": "extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && tsup && node scripts/pack.mjs"
+  },
+  "dependencies": {
+    "@playbug/core": "workspace:*",
+    "@radix-ui/react-select": "^2.3.7",
+    "clsx": "^2.1.1",
+    "hono": "^4.6.20",
+    "lucide-react": "^1.37.0",
+    "motion": "^13.1.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^3.6.0"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.7.1",
+    "@fontsource-variable/geist": "^6.0.0",
+    "@fontsource-variable/geist-mono": "^6.0.0",
+    "@fontsource-variable/vazirmatn": "^6.0.0",
+    "@playbug/agent": "workspace:*",
+    "@playbug/server": "workspace:*",
+    "@tailwindcss/vite": "^4.0.5",
+    "@types/chrome": "^0.2.7",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "@vitejs/plugin-react": "^6.1.1",
+    "tailwindcss": "^4.0.5",
+    "vite": "^8.2.2"
+  }
+}

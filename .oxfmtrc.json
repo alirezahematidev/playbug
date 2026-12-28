@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "tabWidth": 2,
+  "singleQuote": true,
+  "semi": false,
+  "trailingComma": "all",
+  "arrowParens": "avoid",
+  "sortImports": { "newlinesBetween": false },
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "**/dist",
+    "**/public",
+    "**/.playbug",
+    "extension/package",
+    "**/*.md",
+    "**/*.css",
+    "**/*.html",
+    "**/*.yml",
+    "**/*.yaml"
+  ]
+}

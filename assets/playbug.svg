@@ -1,0 +1,23 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="back" x1="256" y1="0" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7d5fff"/>
+      <stop offset="1" stop-color="#4a2cd6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#back)"/>
+  <g id="legs" stroke="#ffffff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 238 L100 212 L82 170"/>
+    <path d="M136 306 L72 306"/>
+    <path d="M154 372 L106 402 L92 442"/>
+    <path d="M362 238 L412 212 L430 170"/>
+    <path d="M376 306 L440 306"/>
+    <path d="M358 372 L406 402 L420 442"/>
+  </g>
+  <g id="head">
+    <path d="M222 112 C214 82 196 66 168 62 M290 112 C298 82 316 66 344 62" stroke="#ffffff" stroke-width="24" stroke-linecap="round"/>
+    <path d="M176 172 C176 122 210 94 256 94 C302 94 336 122 336 172 C312 154 286 146 256 146 C226 146 200 154 176 172 Z" fill="#ffffff"/>
+  </g>
+  <ellipse cx="256" cy="312" rx="130" ry="142" fill="#ffffff"/>
+  <path d="M222 250 L322 312 L222 374 Z" fill="#5b3df0" stroke="#5b3df0" stroke-width="30" stroke-linejoin="round"/>
+</svg>

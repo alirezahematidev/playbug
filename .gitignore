@@ -1,0 +1,25 @@
+node_modules
+dist
+.playbug
+.playbug-cache
+# What the project kept its data in under its first name.
+.koala
+.koala-cache
+*.tsbuildinfo
+.DS_Store
+
+# Built extension artefacts. Attach them to a release, do not commit them.
+extension/package
+extension/signed
+
+# Secrets. The example file is the only one that may be committed.
+.env
+.env.*
+# The extension's signing key. The extension id is derived from it, so losing it
+# means every managed install has to be re-pointed at a new id.
+extension/*.pem
+
+# Copied from the other packages by the CLI build.
+packages/cli/migrations
+packages/cli/public
+packages/cli/LICENSE
