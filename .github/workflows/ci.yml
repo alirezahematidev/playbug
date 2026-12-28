@@ -32,14 +32,15 @@ jobs:
             ':!extension/src/content.ts' ':!extension/src/pick.ts' ':!extension/src/badge.ts' \
             ':!extension/src/sidepanel/annotate.tsx'
 
+      - name: Build
+        # First, because each package is typed against what the others built.
+        run: pnpm build
+
       - name: Types
         run: pnpm typecheck
 
       - name: Tests
         run: pnpm test
-
-      - name: Build
-        run: pnpm build
 
       - name: Agent bundle must stay a classic script
         # It is loaded with a plain <script> tag, so module syntax would break
@@ -50,10 +51,11 @@ jobs:
           ! grep -qE '^\s*(import|export)\s' packages/agent/dist/b.js
 
       - name: Everything a browser has to prove, in a real Chrome
-        # Replay, the extension, the mount path and the dashboard, at once: each has its
-        # own server, port and browser profile. Chrome for Testing specifically, because
+        # Replay, walk and mount at once, then the dashboard, then the extension. Chrome for Testing specifically, because
         # branded Chrome refuses --load-extension.
         run: |
+          # Ubuntu keeps Chrome's own sandbox from starting unless this is off.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           # The installer prints "chrome@<version> <path>"; taking the path beats
           # guessing the per-platform directory layout.
           CHROME_PATH=$(npx --yes @puppeteer/browsers install chrome@stable | tail -1 | awk '{print $NF}')

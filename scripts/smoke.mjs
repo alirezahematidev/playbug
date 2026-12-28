@@ -1,8 +1,8 @@
 /**
- * Every browser loop: replay, mount, walk and dashboard at once, then the extension. Each starts
- * its own server, port and Chrome profile, so running them in a row only adds up their
- * waiting. The extension is apart because it and the dashboard each fill the machine by
- * themselves, and together their servers and browsers time out before anything is tested.
+ * Every browser loop: replay, mount and walk at once, then the dashboard, then the extension. Each
+ * starts its own server, port and Chrome profile, so running the small ones in a row only adds up
+ * their waiting. The dashboard and the extension each fill the machine by themselves, and beside
+ * anything else their servers and browsers time out before anything is tested.
  *
  *     pnpm build && pnpm test:browser
  */
@@ -28,5 +28,9 @@ const run = name =>
     })
   })
 
-const passed = [...(await Promise.all(['replay', 'mount', 'walk', 'dashboard'].map(run))), await run('extension')]
+const passed = [
+  ...(await Promise.all(['replay', 'mount', 'walk'].map(run))),
+  await run('dashboard'),
+  await run('extension'),
+]
 process.exit(passed.every(Boolean) ? 0 : 1)

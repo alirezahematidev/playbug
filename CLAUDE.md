@@ -373,7 +373,7 @@ pnpm serve        # `playbug` from this checkout, with everything in .playbug
 pnpm dev          # dashboard with HMR on :4478; needs `pnpm serve` beside it for /api
 pnpm demo         # sample app on :5173
 pnpm test:package # pack it, install the tarball somewhere empty, use it, share it
-pnpm test:browser # replay, walk, mount and dashboard at once, then the extension
+pnpm test:browser # replay, walk and mount at once, then the dashboard, then the extension
 SMOKE_ONLY=triage pnpm test:dashboard          # one part: setup, triage, filing, network, deep, screens
 pnpm test:dashboard --shots <folder>           # and a picture of every screen. SMOKE_THEME=light for the other theme
 node scripts/extension-smoke.mjs --shots <folder>   # the panel at 360px, in both themes
