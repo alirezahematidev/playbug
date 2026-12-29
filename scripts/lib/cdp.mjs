@@ -189,8 +189,17 @@ export async function launch(binary, { extension, mouse = true } = {}) {
       }
       throw new Error(`The extension's service worker never started.\n${stderr.slice(-2000)}`)
     },
+    /** A tab with its page in it. Handed over any sooner, what a check leaves on the page can go with the blank one before it. */
     async newTab(url) {
-      return attach((await send('Target.createTarget', { url })).targetId)
+      const tab = await attach((await send('Target.createTarget', { url })).targetId)
+      if (url === 'about:blank') return tab
+      for (const end = Date.now() + 10_000; Date.now() < end; await wait(25)) {
+        const there = await tab
+          .evaluate("return location.href !== 'about:blank' && document.readyState === 'complete'")
+          .catch(() => false)
+        if (there) return tab
+      }
+      throw new Error(`${url} never loaded in a new tab`)
     },
     /**
      * Any other target whose URL contains `match` — an extension page opened as an

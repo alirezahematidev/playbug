@@ -10,6 +10,12 @@ pnpm release:dry    # everything, printed and not done
 pnpm release        # from a clean `main`
 ```
 
+## Approving it on npm
+
+npm may hold the new version until a maintainer approves it, and the workflow is green either way.
+Until then `npm view playbug version` answers with the version before. Sign in on npmjs.com, open
+**Staged Packages**, and press **Approve**. It asks for two-factor authentication.
+
 ## Once, before the first one
 
 1. **An npm token.** Make a granular access token that can publish, and save it in the
