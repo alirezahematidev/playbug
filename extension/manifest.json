@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Playbug",
-  "version": "0.1.22",
+  "version": "2.0.0",
   "description": "Record a browser session and hand the developer a link that replays it on their machine.",
   "permissions": [
     "alarms",
