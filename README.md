@@ -53,8 +53,9 @@ belongs to the browser, not to a page. Any other site gets no agent at all.
 Each Playbug keeps its own sessions, and two of them do not talk to each other. For a bug that
 A reports to show up in B's dashboard, A's extension sends to B's Playbug:
 
-1. **B** runs `playbug --share`. It prints an address on the network, such as
-   `http://192.168.1.20:4477`.
+1. **B** runs `playbug --share`. It prints the computer's name on the network, such as
+   `http://sara-macbook.local:4477`, and its address, such as `http://192.168.1.20:4477`. Some
+   networks do not know the name. The address works there.
 2. **A** opens that address, says their name, and gets the extension from **Settings → Install**.
 3. **A** opens the panel, and gives it the same address and the same name.
 

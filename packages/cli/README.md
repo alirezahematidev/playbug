@@ -37,10 +37,11 @@ network:
 playbug --share
 ```
 
-It prints an address. They open it, say their name, and get the extension from
-**Settings → Install**. In the extension they give the same address and name. What they report is
-in your dashboard. Your Playbug has to be running when they send. If it is not, the extension keeps
-the report and tries again.
+It prints two addresses: one with your computer's name, such as `http://sara-macbook.local:4477`,
+and one with numbers, for a network that does not know the name. They open either, say their name,
+and get the extension from **Settings → Install**. In the extension they give the same address and
+name. What they report is in your dashboard. Your Playbug has to be running when they send. If it
+is not, the extension keeps the report and tries again.
 
 **Nobody signs in.** While Playbug is shared, everybody who can open the address can read every
 session and file tickets with the Jira token you saved, and nothing on the way is encrypted. Share

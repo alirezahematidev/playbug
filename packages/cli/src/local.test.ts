@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync }
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { claim, lockFile, networkAddress, placeExtension, secretKeyIn } from './local.js'
+import { claim, localName, lockFile, networkAddress, placeExtension, secretKeyIn } from './local.js'
 
 let dir: string
 beforeEach(() => {
@@ -71,6 +71,18 @@ describe('the extension', () => {
     expect(placeExtension(from, to)).toEqual({ updated: null })
     ship('1.1.0')
     expect(placeExtension(from, to)).toEqual({ updated: '1.1.0' })
+  })
+})
+
+describe('the name to share', () => {
+  it('is what the machine calls itself, with nothing of an office domain in it', () => {
+    expect(localName('alireza-macbook\n')).toBe('alireza-macbook.local')
+    expect(localName('Mac.office.example')).toBe('mac.local')
+    expect(localName('DESKTOP-4F2')).toBe('desktop-4f2.local')
+  })
+
+  it('is nothing when no browser could open it', () => {
+    for (const called of ['', 'localhost', 'my_pc', '-mac', 'رایانه', 'a b']) expect(localName(called)).toBeNull()
   })
 })
 

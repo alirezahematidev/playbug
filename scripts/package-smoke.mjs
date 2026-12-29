@@ -9,6 +9,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { request } from 'node:http'
 import { networkInterfaces, tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -171,6 +172,20 @@ await step('what was recorded is there after a restart, and after one that was k
   await stop(next.child)
 })
 
+/** Asks at `base` with another name in the address bar, as a browser that found this machine by name would. */
+const callAs = (base, named, method, route, name) =>
+  new Promise((resolve, reject) => {
+    const { host, origin } = new URL(named)
+    const headers = { host, origin, 'content-type': 'application/json', 'x-playbug-name': name }
+    const asked = request(`${base}/api${route}`, { method, headers }, response => {
+      let text = ''
+      response.on('data', chunk => (text += chunk))
+      response.on('end', () => resolve({ status: response.statusCode, json: JSON.parse(text) }))
+    })
+    asked.once('error', reject)
+    asked.end(method === 'GET' ? undefined : '{}')
+  })
+
 const online = Object.values(networkInterfaces())
   .flat()
   .some(({ family, internal, address }) => family === 'IPv4' && !internal && !address.startsWith('169.254.'))
@@ -178,7 +193,12 @@ if (online) {
   await step('playbug --share: a bug reported on one computer is in the dashboard of another', async () => {
     const run = playbug(['--share', '--port', String(port)])
     await ready(run)
-    const address = run.output.match(/reach it at (\S+)/)?.[1]
+    const [, first, second] = run.output.match(/reach it at (\S+)(?:\s+or, if that does not open, (\S+))?/) ?? []
+    // By name first, where this machine has one. Links go by the address, which opens everywhere.
+    const address = second ?? first
+    const named = second ? first : null
+    const { publicUrl, namedUrl } = (await call(url, 'GET', '/me')).json
+    assert.deepEqual({ publicUrl, namedUrl }, { publicUrl: address, namedUrl: named })
     assert.ok(address && !/localhost|127\./.test(address), `no address to give anybody:\n${run.output}`)
 
     // A has the address and nothing else: a name is asked for before anything is taken.
@@ -186,6 +206,12 @@ if (online) {
     const nameless = await call(address, 'POST', '/capsules', { name: '', body: report })
     assert.equal(nameless.json.reason, 'name', JSON.stringify(nameless))
     assert.equal((await call(address, 'POST', '/capsules', { name: 'Ana', body: report })).status, 201)
+    // By name it takes the same things from the same people, and nobody is the owner.
+    if (named) {
+      assert.match(named, /^http:\/\/[a-z0-9-]+\.local:\d+$/)
+      assert.equal((await callAs(address, named, 'PATCH', '/me', 'Omid')).json.user?.owner, false)
+      assert.equal((await callAs(address, named, 'PUT', '/settings', 'Omid')).status, 403)
+    }
     // B, whose Playbug it is, reads it, and it says who sent it.
     const { json: seen } = await call(url, 'GET', `/capsules/${report.id}`)
     assert.equal(seen.title, report.title)

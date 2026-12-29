@@ -3,7 +3,17 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { exportAll, importJira, importSqlite, openServices, startServer } from '@playbug/server'
-import { answers, claim, HOME, lockFile, networkAddress, openBrowser, placeExtension, secretKeyIn } from './local.js'
+import {
+  answers,
+  claim,
+  HOME,
+  lockFile,
+  networkAddress,
+  networkName,
+  openBrowser,
+  placeExtension,
+  secretKeyIn,
+} from './local.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
@@ -133,6 +143,16 @@ const publicUrl = ((): string | undefined => {
   )
 })()
 
+/**
+ * The same by name. Only shown, and never what links are built from: a ticket has to open where
+ * the name does not, and by name the owner's own browser is not known to be here.
+ */
+const namedUrl = ((): string | null => {
+  if (command !== 'start' || !values.share || values['public-url'] || process.env.PLAYBUG_PUBLIC_URL) return null
+  const name = networkName()
+  return name && `http://${name}:${port}`
+})()
+
 /** Where a browser on this machine reaches it. By this address, and only from here, it is the owner's. */
 const nearby = `http://${['127.0.0.1', '0.0.0.0', '::', '::1'].includes(host) ? 'localhost' : host.includes(':') ? `[${host}]` : host}:${port}`
 
@@ -244,6 +264,7 @@ async function run(): Promise<void> {
     dir,
     secretKey,
     publicUrl,
+    namedUrl,
     agentPath: AGENT,
     dashboardDir: DASHBOARD,
     extensionDir: extension && extensionDir,
@@ -262,7 +283,12 @@ async function run(): Promise<void> {
   }
   await show(nearby)
   if (publicUrl) {
-    console.log(`  Other people reach it at ${publicUrl}
+    console.log(`  Other people reach it at ${
+      namedUrl
+        ? `${namedUrl}
+  or, if that does not open, ${publicUrl}`
+        : publicUrl
+    }
   They put that address in their Playbug extension, and say their name.
 
   Nobody signs in, so everybody who can open that address can read every session here${publicUrl.startsWith('http:') ? ',\n  and nothing on the way is encrypted' : ''}. Share only on a network you trust.

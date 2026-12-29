@@ -26,6 +26,8 @@ export function peopleRoutes(s: Services) {
           workspaceName: (await store.settings()).workspaceName,
           /** Where other people open it. The owner's own browser is on another address. */
           publicUrl: s.publicUrl,
+          /** Easier to say, and does not open on every network, so it is shown beside the other. */
+          namedUrl: s.namedUrl,
           // Nobody else can reach it, so there is nobody to tell about it.
           alone: s.publicUrlDefaulted,
         })

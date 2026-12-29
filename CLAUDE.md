@@ -143,9 +143,11 @@ second `playbug` opens the first one in the browser instead.
 
 **It listens on this machine alone until `--share`.** Two Playbugs do not talk to each other: a
 colleague's bug arrives because their extension is pointed at this one, with a name they gave.
-Everybody who can reach a shared one can read all of it, and the terminal, the People page and the
-guides say so. The network address is plain http, where a browser has no
-`navigator.clipboard`; copy with `copyText`.
+Everybody who can reach a shared one can read all of it, and the terminal, the People page and
+the guides say so. `--share` shows the machine's `.local` name before its address, and builds
+links from the address: some networks do not carry the name, and by name nobody is the owner.
+The network address is plain http, where a browser has no `navigator.clipboard`; copy with
+`copyText`.
 
 **The extension is loaded from `~/.playbug-cache/extension`,** never from the package, whose path
 changes with every update and with npx is a cache. It is written over and never emptied first,

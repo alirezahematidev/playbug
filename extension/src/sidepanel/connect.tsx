@@ -42,6 +42,7 @@ export function Connect({
       <p className="text-xs muted">
         On your own computer, open a terminal and type <span className="font-mono text-fg">playbug</span>. For somebody
         else’s, ask them for the address. It looks like{' '}
+        <span className="font-mono text-fg">http://sara-macbook.local:4477</span> or{' '}
         <span className="font-mono text-fg">http://192.168.1.20:4477</span>.
       </p>
     </Body>

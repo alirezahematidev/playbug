@@ -19,7 +19,7 @@ export function PeopleSettings() {
 }
 
 function Sharing() {
-  const { alone } = useSession()
+  const { alone, namedUrl } = useSession()
   if (alone) {
     return (
       <div className="grid gap-3 p-5 text-xs leading-relaxed">
@@ -43,23 +43,35 @@ function Sharing() {
   return (
     <div className="grid gap-3 p-5 text-xs leading-relaxed">
       <p>Send people this address:</p>
-      <div className="flex flex-wrap items-center gap-3">
-        <code className="min-w-0 rounded-[var(--radius-control)] border border-line bg-sunken px-2.5 py-1.5 font-mono break-all">
-          {address}
-        </code>
-        <CopyButton value={address} label="Copy" size="sm" variant="default" />
-      </div>
+      <Address url={namedUrl ?? address} />
+      {namedUrl ? (
+        <>
+          <p>Some networks do not know that name. If it does not open for them, send this one:</p>
+          <Address url={address} />
+        </>
+      ) : null}
       <ol className="grid list-decimal gap-1.5 pl-4">
         <li>They open it and say their name. They can then read, comment and file tickets.</li>
         <li>
           To report bugs, they install the extension from <span className="font-medium">Settings</span> there, and give
-          it this address.
+          it the same address.
         </li>
       </ol>
       <Notice tone="warning">
         Nobody signs in. Everybody who can open this address can read every session here, and a name is only what
         somebody typed. Settings, projects and test accounts stay on this computer.
       </Notice>
+    </div>
+  )
+}
+
+function Address({ url }: { url: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <code className="min-w-0 rounded-[var(--radius-control)] border border-line bg-sunken px-2.5 py-1.5 font-mono break-all">
+        {url}
+      </code>
+      <CopyButton value={url} label="Copy" size="sm" variant="default" />
     </div>
   )
 }

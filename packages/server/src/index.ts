@@ -22,6 +22,8 @@ export interface OpenOptions {
   secretKey: string
   /** The address other people open. Without one, links point at this machine. */
   publicUrl?: string
+  /** The same by this machine's name, which does not open on every network. */
+  namedUrl?: string | null
   port?: number
 }
 
@@ -49,7 +51,13 @@ function machineUser(): string | undefined {
 }
 
 /** Opens the storage and brings the schema up to date. What both the server and the import tools start with. */
-export async function openServices({ dir, secretKey, publicUrl, port = 4477 }: OpenOptions): Promise<Services> {
+export async function openServices({
+  dir,
+  secretKey,
+  publicUrl,
+  namedUrl = null,
+  port = 4477,
+}: OpenOptions): Promise<Services> {
   const sql = await connect(path.join(dir, 'pg'))
   const applied = await migrate(sql)
   if (applied.length) console.log(`  database migrated: ${applied.join(', ')}`)
@@ -59,6 +67,7 @@ export async function openServices({ dir, secretKey, publicUrl, port = 4477 }: O
     secretKey,
     publicUrl: (publicUrl ?? `http://localhost:${port}`).replace(/\/+$/, ''),
     publicUrlDefaulted: !publicUrl,
+    namedUrl,
   })
   await services.people.owner(machineUser())
   // Now, not on the first upload: a folder that cannot be read otherwise starts a server

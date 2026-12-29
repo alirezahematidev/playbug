@@ -21,6 +21,8 @@ export interface ServiceOptions {
   publicUrl: string
   /** True when nobody set one and it is the localhost fallback: nobody else can reach this Playbug. */
   publicUrlDefaulted?: boolean
+  /** The same place by the machine's name. To show beside `publicUrl`, never to build a link from. */
+  namedUrl?: string | null
 }
 
 /** Everything a route can reach, built once. */
@@ -49,6 +51,7 @@ export function createServices(options: ServiceOptions): Services {
   const access = new JiraAccess(store, vault)
   return {
     publicUrlDefaulted: false,
+    namedUrl: null,
     ...options,
     store,
     people,

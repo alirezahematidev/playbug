@@ -1,7 +1,7 @@
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { homedir, networkInterfaces, uptime } from 'node:os'
+import { homedir, hostname, networkInterfaces, uptime } from 'node:os'
 import path from 'node:path'
 
 /** Playbug on one person's own machine: its folder, its key, and the browser it opens in. */
@@ -25,6 +25,34 @@ export function networkAddress(interfaces: Interfaces = networkInterfaces()): st
       .map(({ address }) => ({ address, rank: rank(name, address) })),
   )
   return found.sort((a, b) => a.rank - b.rank)[0]?.address ?? null
+}
+
+/** The `.local` name in what a machine calls itself, or null when that is no name a browser could open. */
+export function localName(called: string): string | null {
+  const name = called.trim().toLowerCase().replace(/\..*$/s, '')
+  return /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(name) && name !== 'localhost' ? `${name}.local` : null
+}
+
+/**
+ * The name this machine answers to on its network, for `--share`. Easier to say than an address,
+ * and it stays when the address changes. Never the only one given out: some networks do not carry
+ * these names, and whether this one does cannot be seen from here.
+ */
+export function networkName(): string | null {
+  if (process.platform === 'darwin') {
+    try {
+      // Not `hostname()`: on an office network that is whatever its DNS last called this address.
+      return localName(
+        execFileSync('/usr/sbin/scutil', ['--get', 'LocalHostName'], { encoding: 'utf8', timeout: 2000 }),
+      )
+    } catch (failure) {
+      console.warn(`  this Mac did not say its name on the network: ${(failure as Error).message}`)
+      return null
+    }
+  }
+  // Linux answers to its name only while Avahi runs.
+  if (process.platform === 'linux' && !existsSync('/run/avahi-daemon/pid')) return null
+  return localName(hostname())
 }
 
 const codeOf = (failure: unknown): string | undefined => (failure as NodeJS.ErrnoException).code
