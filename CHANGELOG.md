@@ -2,6 +2,12 @@
 
 What changed in each release of Playbug. The extension is inside the package, and both carry the same version.
 
+## [2.1.0](https://github.com/alirezahematidev/playbug/compare/v2.0.0...v2.1.0) (2026-12-29)
+
+### Features
+
+* share by the computer's name, with its address beside it ([3c26dff](https://github.com/alirezahematidev/playbug/commit/3c26dff96dc1f85d06fe2102b74d4fb53f420c71))
+
 ## 2.0.0 (2026-12-29)
 
 ### Features

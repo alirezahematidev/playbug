@@ -1,6 +1,6 @@
 {
   "name": "playbug",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "QA sends you the exact session, not a description of it. Record a browser session, replay it against your local dev server, file it to Jira.",
   "license": "MIT",
   "keywords": [
